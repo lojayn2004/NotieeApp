@@ -1,0 +1,104 @@
+name: App Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js Frontend
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build Frontend
+        run: |
+          cd frontend
+          npm ci --prefer-offline
+          npm run build
+
+      - name: Setup Node.js CDK
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: "npm"
+          cache-dependency-path: infrastructure/package-lock.json
+
+      - name: CDK Setup
+        run: |
+          cd infra
+          npm ci --prefer-offline
+
+      - name: CDK Synth
+        run: |
+          cd infra
+          npm run cdk synth -- -o dist
+
+      - name: Upload CDK Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: cdk-dist
+          path: infrastructure/dist
+
+      - name: Upload Frontend Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+
+    # Deploy on pushing to deploy branch
+    if: github.ref == 'refs/heads/deploy'
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js CDK
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Download frontend Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+
+      - name: Download CDK Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: cdk-dist
+          path: infrastructure/dist
+
+      - name: Display structure of downloaded files
+        run: ls -R
+
+      # Needed for AWS CDK CLI
+      - name: CDK Setup
+        run: |
+          cd infrastructure
+          npm ci --prefer-offline
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Deploy the app
+        run: |
+          cd infrastructure
+          npm run cdk -- deploy --app dist --require-approval never
