@@ -35,12 +35,12 @@ jobs:
 
       - name: CDK Setup
         run: |
-          cd infra
+          cd infrastructure
           npm ci --prefer-offline
 
       - name: CDK Synth
         run: |
-          cd infra
+          cd infrastructure
           npm run cdk synth -- -o dist
 
       - name: Upload CDK Artifacts
