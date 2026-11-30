@@ -70,6 +70,15 @@
   }
 }
 
+.auth-page {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
 #next-steps {
   display: flex;
   border-top: 1px solid var(--border);

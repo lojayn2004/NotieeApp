@@ -119,3 +119,6 @@ temp/
 .yarn/
 .eslintcache
 .prettiercache
+
+bin
+/bin

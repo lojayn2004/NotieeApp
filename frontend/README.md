@@ -1,5 +1,18 @@
 # React + TypeScript + Vite
 
+## Authentication setup
+
+Authentication is handled by Clerk. Set `VITE_CLERK_PUBLISHABLE_KEY` in
+`frontend/.env` and restart the Vite dev server after changing environment
+variables. The sign-in and sign-up pages use Clerk's prebuilt components; Clerk
+creates the account after the configured verification step succeeds.
+
+To enable Google sign-in, enable Google in **Clerk Dashboard > User &
+Authentication > Social Connections**. If you use custom Google OAuth
+credentials, configure the redirect URI and authorized origins shown by Clerk
+in Google Cloud Console. Provider setup cannot be completed in frontend code
+alone.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:
