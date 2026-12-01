@@ -8,6 +8,7 @@ import {
 import { HttpLambdaIntegration } from "aws-cdk-lib/aws-apigatewayv2-integrations";
 import { Construct } from "constructs";
 import { Function } from "aws-cdk-lib/aws-lambda";
+import { HttpJwtAuthorizer } from "aws-cdk-lib/aws-apigatewayv2-authorizers";
 
 type ApiGatewayProps = {
   createNoteFunction: Function;
@@ -17,11 +18,20 @@ type ApiGatewayProps = {
   getAllNotesFunction: Function;
 };
 
+const JWT_ISSUER = "https://awaited-wahoo-2694.clerk.accounts.dev";
+const JWT_AUDIENCE = ["clerk-notiee-sync"];
+
 export class ApiGatewayLayer extends Construct {
   public readonly httpApiUrl: string;
 
   constructor(scope: Construct, id: string, props: ApiGatewayProps) {
     super(scope, id);
+
+    const clerkAuthorizer = new HttpJwtAuthorizer( 
+      "ClerkAuthorizer", JWT_ISSUER, {
+      jwtAudience: JWT_AUDIENCE
+      
+    });
 
     const httpAPI = new HttpApi(this, "NotieeSyncHttpApi", {
       corsPreflight: {
@@ -35,6 +45,7 @@ export class ApiGatewayLayer extends Construct {
         allowOrigins: ["*"],
         maxAge: Duration.days(1),
       },
+      defaultAuthorizer: clerkAuthorizer
     });
 
     const routes = [
@@ -75,6 +86,7 @@ export class ApiGatewayLayer extends Construct {
         path: r.path,
         methods: [r.method],
         integration: new HttpLambdaIntegration(r.name, r.function),
+
       });
     });
 
@@ -88,6 +100,6 @@ export class ApiGatewayLayer extends Construct {
       },
     );
 
-    this.httpApiUrl = httpAPI.apiEndpoint;
+    this.httpApiUrl = httpDeploymentStage.url;
   }
 }

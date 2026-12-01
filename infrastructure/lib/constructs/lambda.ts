@@ -23,10 +23,39 @@ export class LambdaLayer extends Construct {
         this.createNoteFunction = new Function(this, "CreateNoteFunction", {
             runtime: NODE_RUNTIME_FUNCTION,
             code: CODE,
-            handler: 'CreateNote.CreateNoteHandler'
+            handler: 'CreateNote.handler'
+
+        });
+
+
+
+        this.deleteNoteFunction = new Function(this, "DeleteNoteFunction", {
+            runtime: NODE_RUNTIME_FUNCTION,
+            code: CODE,
+            handler: 'CreateNote.handler'
 
         });
     
+        this.updateNoteFunction = new Function(this, "UpdateNoteFunction", {
+            runtime: NODE_RUNTIME_FUNCTION,
+            code: CODE,
+            handler: 'UpdateNote.handler'
+
+        });
+
+        this.getNoteByIdFunction = new Function(this, "GetNoteByIdFunction", {
+            runtime: NODE_RUNTIME_FUNCTION,
+            code: CODE,
+            handler: 'GetNoteById.handler'
+
+        });
+
+        this.getAllNotesFunction = new Function(this, "GetAllNotesFunction", {  
+            runtime: NODE_RUNTIME_FUNCTION,
+            code: CODE,
+            handler: 'GetAllNotes.handler'
+
+        });
     
     
     

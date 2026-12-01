@@ -24,8 +24,7 @@ export class InfrastructureStack extends cdk.Stack {
       getAllNotesFunction: lambdaLayer.getAllNotesFunction
    });
 
-   // outputs
-
+    // outputs
     new cdk.CfnOutput(this, 'CloudFrontLayer', {
       value: frontEndLayer.deployedFrontUrl
     })

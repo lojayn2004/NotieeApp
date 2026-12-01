@@ -1,11 +1,20 @@
-import { Show, SignOutButton } from "@clerk/react-router"
+import { Show, SignOutButton, useAuth } from "@clerk/react-router"
+import { useState } from "react";
 import { Link } from "react-router";
 
 export default function MainPage() {
+
+  const {getToken} = useAuth();
+  const [token, setToken] = useState<string | null>(null);
+  async function fetchToken() {
+    const token = await getToken(); 
+    setToken(token);
+  }
   return (
+
     <main className="auth-page">
       <Show when="signed-out">
-        <nav className="flex gap-4">
+      <nav className="flex gap-4">
           <Link to="/login">Sign in</Link>
           <Link to="/signup">Sign up</Link>
         </nav>
