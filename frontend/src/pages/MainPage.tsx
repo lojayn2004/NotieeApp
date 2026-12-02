@@ -9,10 +9,17 @@ export default function MainPage() {
   async function fetchToken() {
     const token = await getToken(); 
     setToken(token);
+    console.log("Token fetched:", token);
   }
   return (
 
     <main className="auth-page">
+
+          <button onClick={fetchToken}>
+            Fetch Token
+          </button>
+          <pre> Token: {token} </pre>
+  
       <Show when="signed-out">
       <nav className="flex gap-4">
           <Link to="/login">Sign in</Link>

@@ -6,7 +6,7 @@ const NODE_RUNTIME_FUNCTION = Runtime.NODEJS_22_X;
 
 
 const CODE = Code.fromAsset(
-  path.join(__dirname, "..", "..", "..", "backend", "dist", "functions")
+  path.join(__dirname, "..", "..", "..", "backend", "dist")
 );
 
 export class LambdaLayer extends Construct {
@@ -23,7 +23,7 @@ export class LambdaLayer extends Construct {
         this.createNoteFunction = new Function(this, "CreateNoteFunction", {
             runtime: NODE_RUNTIME_FUNCTION,
             code: CODE,
-            handler: 'CreateNote.handler'
+            handler: 'functions/CreateNote.handle'
 
         });
 
@@ -32,28 +32,28 @@ export class LambdaLayer extends Construct {
         this.deleteNoteFunction = new Function(this, "DeleteNoteFunction", {
             runtime: NODE_RUNTIME_FUNCTION,
             code: CODE,
-            handler: 'CreateNote.handler'
+            handler: 'functions/DeleteNote.handle'
 
         });
     
         this.updateNoteFunction = new Function(this, "UpdateNoteFunction", {
             runtime: NODE_RUNTIME_FUNCTION,
             code: CODE,
-            handler: 'UpdateNote.handler'
+            handler: 'functions/UpdateNote.handle'
 
         });
 
         this.getNoteByIdFunction = new Function(this, "GetNoteByIdFunction", {
             runtime: NODE_RUNTIME_FUNCTION,
             code: CODE,
-            handler: 'GetNoteById.handler'
+            handler: 'functions/GetNoteById.handle'
 
         });
 
         this.getAllNotesFunction = new Function(this, "GetAllNotesFunction", {  
             runtime: NODE_RUNTIME_FUNCTION,
             code: CODE,
-            handler: 'GetAllNotes.handler'
+            handler: 'functions/GetAllNotes.handle'
 
         });
     
