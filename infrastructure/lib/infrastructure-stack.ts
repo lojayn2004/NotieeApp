@@ -3,6 +3,7 @@ import { Construct } from 'constructs';
 import { FrontEndLayer } from './constructs/frontend';
 import { LambdaLayer } from './constructs/lambda';
 import { ApiGatewayLayer } from './constructs/apigateway';
+import { DataLayer } from './constructs/data-layer';
 
 
 export class InfrastructureStack extends cdk.Stack {
@@ -11,9 +12,14 @@ export class InfrastructureStack extends cdk.Stack {
 
     // 1. Frontend layer
     const frontEndLayer = new FrontEndLayer(this, 'FrontEndLayer');
+
+     var dataLayer = new DataLayer(this, 'DataLayer');
     
     // 2. Lambda Function Layers
-    const lambdaLayer = new LambdaLayer(this, 'LambdaLayer');
+    const lambdaLayer = new LambdaLayer(this, 'LambdaLayer',{
+      notesTable: dataLayer.NotesTable  
+    });
+
 
    // 3. Api Gateway Layer
    const apiGatewayLayer = new ApiGatewayLayer(this, 'ApiGatewayLayer', {
@@ -23,6 +29,8 @@ export class InfrastructureStack extends cdk.Stack {
       updateNoteFunction: lambdaLayer.updateNoteFunction,
       getAllNotesFunction: lambdaLayer.getAllNotesFunction
    });
+
+   
 
     // outputs
     new cdk.CfnOutput(this, 'CloudFrontLayer', {
