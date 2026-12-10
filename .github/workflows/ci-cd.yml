@@ -65,6 +65,11 @@ jobs:
           cd infrastructure
           npm ci --prefer-offline
 
+      - name: Backend dependencies for Lambda bundling
+        run: |
+          cd backend
+          npm ci --prefer-offline
+
       - name: CDK Synth
         run: |
           cd infrastructure
@@ -127,6 +132,11 @@ jobs:
       - name: CDK Setup
         run: |
           cd infrastructure
+          npm ci --prefer-offline
+
+      - name: Backend dependencies for deploy-time Lambda bundling
+        run: |
+          cd backend
           npm ci --prefer-offline
 
       - name: Configure AWS Credentials
