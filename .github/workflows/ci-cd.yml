@@ -21,7 +21,11 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - name: Build Frontend
+        env:
+          VITE_CLERK_PUBLISHABLE_KEY: ${{ vars.VITE_CLERK_PUBLISHABLE_KEY || secrets.VITE_CLERK_PUBLISHABLE_KEY }}
+          VITE_API_URL: ${{ vars.VITE_API_URL || secrets.VITE_API_URL }}
         run: |
+          test -n "${VITE_CLERK_PUBLISHABLE_KEY}" || (echo "Missing GitHub repository variable VITE_CLERK_PUBLISHABLE_KEY" && exit 1)
           cd frontend
           npm ci --prefer-offline
           npm run build
@@ -81,10 +85,17 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     needs: build
-    if: github.ref == 'refs/heads/deploy'
+    if: github.ref == 'refs/heads/main'
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
+
+      - name: Setup Node.js Frontend
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
 
       - name: Setup Node.js CDK
         uses: actions/setup-node@v4
@@ -125,7 +136,24 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
 
-      - name: Deploy the app
+      - name: Initial CDK deployment
+        run: |
+          cd infrastructure
+          npm run cdk -- deploy --app dist --require-approval never --outputs-file cdk-outputs.json
+
+      - name: Read API URL and rebuild frontend
+        env:
+          VITE_CLERK_PUBLISHABLE_KEY: ${{ vars.VITE_CLERK_PUBLISHABLE_KEY || secrets.VITE_CLERK_PUBLISHABLE_KEY }}
+        run: |
+          test -n "${VITE_CLERK_PUBLISHABLE_KEY}" || (echo "Missing GitHub repository variable VITE_CLERK_PUBLISHABLE_KEY" && exit 1)
+          API_URL=$(node -e "const fs=require('fs'); const data=JSON.parse(fs.readFileSync('infrastructure/cdk-outputs.json','utf8')); for (const stack of Object.values(data)) for (const [key,value] of Object.entries(stack)) if (key.toLowerCase().includes('apiurl')) process.stdout.write(value)")
+          test -n "${API_URL}" || (echo "Could not find the API URL in the CDK outputs" && exit 1)
+          echo "VITE_API_URL=${API_URL}" >> "$GITHUB_ENV"
+          cd frontend
+          npm ci --prefer-offline
+          VITE_CLERK_PUBLISHABLE_KEY="${VITE_CLERK_PUBLISHABLE_KEY}" VITE_API_URL="${API_URL}" npm run build
+
+      - name: Redeploy frontend with API URL
         run: |
           cd infrastructure
           npm run cdk -- deploy --app dist --require-approval never

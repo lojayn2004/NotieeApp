@@ -1,1 +1,32 @@
 @import "tailwindcss";
+
+:root {
+  font-family: Inter, Avenir, "Segoe UI", sans-serif;
+  color: #1A1D46;
+  background: #F4F0EB;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --cream: #F4F0EB;
+  --rose: #D5B0B0;
+  --slate: #3B3B5E;
+  --navy: #1A1D46;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+}
+
+button, input, textarea {
+  font: inherit;
+}
+
+button, a {
+  -webkit-tap-highlight-color: transparent;
+}

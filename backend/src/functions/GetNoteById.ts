@@ -16,9 +16,7 @@ export const handle: APIGatewayProxyHandlerV2 = async (event) => {
         }
 
         const tableName = process.env.NOTES_TABLE_NAME;
-        if (!tableName) {
-            throw new Error("NOTES_TABLE_NAME is not configured.");
-        }
+       
 
         const result = await dynamoDb.send(new GetCommand({
             TableName: tableName,
@@ -26,7 +24,7 @@ export const handle: APIGatewayProxyHandlerV2 = async (event) => {
         }));
 
         if (!result.Item) {
-            throw new NotFoundError();
+            return ApiResponse.error(404, "Note not found");
         }
 
         return ApiResponse.success(result.Item);

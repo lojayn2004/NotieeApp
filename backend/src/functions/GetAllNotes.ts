@@ -9,15 +9,14 @@ export const handle: APIGatewayProxyHandlerV2 = async (event) => {
   try {
     const userId = verifyUserId(event);
     const tableName = process.env.NOTES_TABLE_NAME;
-    if (!tableName) {
-      throw new Error("NOTES_TABLE_NAME is not configured.");
-    }
+    
 
     const result = await dynamoDb.send(new QueryCommand({
       TableName: tableName,
       KeyConditionExpression: "userId = :userId",
       ExpressionAttributeValues: { ":userId": userId },
-      ScanIndexForward: false,
+      ScanIndexForward: false, // descending order by sort key
+      
     }));
 
     const notes = (result.Items ?? []).sort((a, b) =>

@@ -17,7 +17,14 @@ export const handle: APIGatewayProxyHandlerV2 = async (event) => {
             throw new ValidationError("Request body is required.");
         }
 
-        let result =  noteScehma.safeParse(event.body);
+        let bodyText: unknown;
+        try {
+            bodyText = JSON.parse(event.body);
+        } catch {
+            throw new ValidationError("Request body must be valid JSON.");
+        }
+
+        let result = noteScehma.safeParse(bodyText);
         if(result.error) {
             throw new ValidationError("Request body must be valid JSON.");
         }
