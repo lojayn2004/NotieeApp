@@ -41,6 +41,8 @@ export class ApiGatewayLayer extends Construct {
           CorsHttpMethod.HEAD,
           CorsHttpMethod.OPTIONS,
           CorsHttpMethod.POST,
+          CorsHttpMethod.PUT,
+          CorsHttpMethod.DELETE,
         ],
         allowOrigins: ["*"],
         maxAge: Duration.days(1),

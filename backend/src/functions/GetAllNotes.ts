@@ -1,35 +1,31 @@
 import { APIGatewayProxyHandlerV2 } from "aws-lambda";
+import {  QueryCommand } from "@aws-sdk/lib-dynamodb";
 import { verifyUserId } from "../utils/auth";
-import { AuthError } from "../utils/errors";
+import { dynamoDb } from "../utils/dynamo";
+import { ApiResponse } from "../utils/response";
+
 
 export const handle: APIGatewayProxyHandlerV2 = async (event) => {
   try {
     const userId = verifyUserId(event);
-    console.log("User ID:", userId);
-
-    return {
-      statusCode: 200,
-      body: JSON.stringify({
-        message: "All notes retrieved successfully",
-      }),
-    };
-  } catch (error) {
-    if (error instanceof AuthError) {
-      console.error("Error:", error.message);
-      return {
-        statusCode: error.StatusCode,
-        body: JSON.stringify({
-          message: error.message,
-        }),
-      };
+    const tableName = process.env.NOTES_TABLE_NAME;
+    if (!tableName) {
+      throw new Error("NOTES_TABLE_NAME is not configured.");
     }
 
-    console.error("Unexpected error:", error);
-    return {
-      statusCode: 500,
-      body: JSON.stringify({
-        message: "Internal server error",
-      }),
-    };
+    const result = await dynamoDb.send(new QueryCommand({
+      TableName: tableName,
+      KeyConditionExpression: "userId = :userId",
+      ExpressionAttributeValues: { ":userId": userId },
+      ScanIndexForward: false,
+    }));
+
+    const notes = (result.Items ?? []).sort((a, b) =>
+      String(b.updatedAt ?? "").localeCompare(String(a.updatedAt ?? "")),
+    );
+
+    return ApiResponse.success({ notes });
+  } catch (error) {
+    return ApiResponse.fromError(error, "get all notes");
   }
 };

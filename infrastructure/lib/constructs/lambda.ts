@@ -1,14 +1,14 @@
 import { Table } from "aws-cdk-lib/aws-dynamodb";
 import { Code, Function, Runtime } from "aws-cdk-lib/aws-lambda";
 import { Construct } from "constructs";
-import * as path from "path";
+import { BaseLambda } from "./BaseLambda";
+import { NodejsFunction } from "aws-cdk-lib/aws-lambda-nodejs";
 
-const NODE_RUNTIME_FUNCTION = Runtime.NODEJS_22_X;
+// const NODE_RUNTIME_FUNCTION = Runtime.NODEJS_22_X;
 
-
-const CODE = Code.fromAsset(
-  path.join(__dirname, "..", "..", "..", "backend", "dist")
-);
+// const CODE = Code.fromAsset(
+//   path.join(__dirname, "..", "..", "..", "backend", "dist")
+// );
 
 
 type LambdaProps =  {
@@ -18,11 +18,11 @@ type LambdaProps =  {
 
 export class LambdaLayer extends Construct {
 
-    public readonly createNoteFunction: Function;
-    public readonly deleteNoteFunction: Function;
-    public readonly updateNoteFunction: Function;
-    public readonly getNoteByIdFunction: Function;
-    public readonly getAllNotesFunction: Function;
+    public readonly createNoteFunction: NodejsFunction;
+    public readonly deleteNoteFunction: NodejsFunction;
+    public readonly updateNoteFunction: NodejsFunction;
+    public readonly getNoteByIdFunction: NodejsFunction;
+    public readonly getAllNotesFunction: NodejsFunction;
 
     constructor(scope: Construct, id: string, props: LambdaProps) {
         super(scope, id);
@@ -34,41 +34,31 @@ export class LambdaLayer extends Construct {
 
 
 
-        this.createNoteFunction = new Function(this, "CreateNoteFunction", {
-            runtime: NODE_RUNTIME_FUNCTION,
-            code: CODE,
-            handler: 'functions/CreateNote.handle',
+        this.createNoteFunction = new BaseLambda(this, "CreateNoteFunction", {
+            entry: 'CreateNote.ts',
             environment: noteEnv    
         });
 
-        this.deleteNoteFunction = new Function(this, "DeleteNoteFunction", {
-            runtime: NODE_RUNTIME_FUNCTION,
-            code: CODE,
-            handler: 'functions/DeleteNote.handle', 
+        this.deleteNoteFunction = new BaseLambda(this, "DeleteNoteFunction", {
+            entry: 'DeleteNote.ts', 
             environment: noteEnv
 
         });
     
-        this.updateNoteFunction = new Function(this, "UpdateNoteFunction", {
-            runtime: NODE_RUNTIME_FUNCTION,
-            code: CODE,
-            handler: 'functions/UpdateNote.handle',
+        this.updateNoteFunction = new BaseLambda(this, "UpdateNoteFunction", {
+            entry: 'UpdateNote.ts',
             environment: noteEnv
 
         });
 
-        this.getNoteByIdFunction = new Function(this, "GetNoteByIdFunction", {
-            runtime: NODE_RUNTIME_FUNCTION,
-            code: CODE,
-            handler: 'functions/GetNoteById.handle',
+        this.getNoteByIdFunction = new BaseLambda(this, "GetNoteByIdFunction", {
+            entry: 'GetNoteById.ts',
             environment: noteEnv
 
         });
 
-        this.getAllNotesFunction = new Function(this, "GetAllNotesFunction", {  
-            runtime: NODE_RUNTIME_FUNCTION,
-            code: CODE,
-            handler: 'functions/GetAllNotes.handle',
+        this.getAllNotesFunction = new BaseLambda(this, "GetAllNotesFunction", {  
+            entry: 'GetAllNotes.ts',
             environment: noteEnv
 
         });

@@ -1,0 +1,26 @@
+{
+  "name": "notieeapp",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lojayn2004/NotieeApp.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/lojayn2004/NotieeApp/issues"
+  },
+  "homepage": "https://github.com/lojayn2004/NotieeApp#readme",
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
