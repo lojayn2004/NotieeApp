@@ -38,7 +38,7 @@ export class InfrastructureStack extends cdk.Stack {
     })
 
 
-    new cdk.CfnOutput(this, 'APiURl', {
+    new cdk.CfnOutput(this, 'ApiUrl', {
       value: apiGatewayLayer.httpApiUrl
     })
   }

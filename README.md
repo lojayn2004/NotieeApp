@@ -175,8 +175,8 @@ secrets:
 `VITE_API_URL` is not normally required as a manually configured variable.
 During the deploy job, CDK deploys the infrastructure and writes an
 `APiURl` CloudFormation output. The workflow reads that output, rebuilds the
-frontend with `VITE_API_URL=<deployment output>`, and redeploys the frontend
-bundle.
+frontend with `VITE_API_URL=<deployment output>`, re-synthesizes the CDK app
+after that frontend build, and redeploys the complete frontend bundle.
 
 This two-step deployment is required because Vite replaces `VITE_*` values
 while building JavaScript. The API URL cannot be read from a local
