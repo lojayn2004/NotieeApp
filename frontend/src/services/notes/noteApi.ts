@@ -3,7 +3,6 @@ export type GetToken = () => Promise<string | null>;
 export type NoteInput = {
   title: string;
   content: string;
-  pinned?: boolean;
 };
 
 export function getApiUrl(): string | undefined {

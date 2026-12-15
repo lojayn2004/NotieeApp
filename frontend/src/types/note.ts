@@ -4,5 +4,4 @@ export type Note = {
   content: string;
   createdAt: string;
   updatedAt: string;
-  pinned?: boolean;
 };

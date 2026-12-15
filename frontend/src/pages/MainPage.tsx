@@ -45,9 +45,8 @@ export default function MainPage() {
   const filteredNotes = useMemo(() => {
     const query = search.trim().toLowerCase();
     return notes
-      .filter((note) => filter === "all" || note.pinned)
       .filter((note) => !query || `${note.title} ${note.content}`.toLowerCase().includes(query))
-      .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) || b.updatedAt.localeCompare(a.updatedAt));
+      .sort((a, b) =>  b.updatedAt.localeCompare(a.updatedAt));
   }, [notes, search, filter]);
 
   function openNewNote() {
@@ -76,7 +75,7 @@ export default function MainPage() {
           ? await updateNote(getToken, editing.noteId, input)
           : await createNote(getToken, input);
         setNotes((current) => editing
-          ? current.map((note) => note.noteId === saved.noteId ? { ...saved, pinned: note.pinned } : note)
+          ? current.map((note) => note.noteId === saved.noteId ? { ...saved} : note)
           : [saved, ...current]);
         setEditorOpen(false);
       } catch {
@@ -102,25 +101,7 @@ export default function MainPage() {
     }
   }
 
-  async function togglePin(noteId: string) {
-    const note = notes.find((item) => item.noteId === noteId);
-    if (!note) return;
 
-    const pinned = !note.pinned;
-    setActionError("");
-    setNotes((current) => current.map((item) => item.noteId === noteId ? { ...item, pinned } : item));
-
-    try {
-      await updateNote(getToken, noteId, {
-        title: note.title,
-        content: note.content,
-        pinned,
-      });
-    } catch {
-      setNotes((current) => current.map((item) => item.noteId === noteId ? { ...item, pinned: note.pinned } : item));
-      setActionError("Could not update the pinned state. Please try again.");
-    }
-  }
 
   const firstName = user?.firstName ?? "My";
 
@@ -151,7 +132,7 @@ export default function MainPage() {
             <button className="new-note-button" onClick={openNewNote}><Icon name="add" />New note</button>
             <nav className="sidebar-nav">
               <button className={filter === "all" ? "active" : ""} onClick={() => setFilter("all")}><Icon name="note" />All notes<span>{notes.length}</span></button>
-              <button className={filter === "pinned" ? "active" : ""} onClick={() => setFilter("pinned")}><Icon name="pin" />Pinned<span>{notes.filter((note) => note.pinned).length}</span></button>
+              
             </nav>
             <div className="sidebar-footer">
               <div className="avatar">{(user?.firstName?.[0] ?? "N").toUpperCase()}</div>
@@ -204,7 +185,7 @@ export default function MainPage() {
                     <div className="note-card-footer">
                       <time>{new Date(note.updatedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</time>
                       <div>
-                        <button className={`card-action ${note.pinned ? "pinned" : ""}`} onClick={() => togglePin(note.noteId)} title={note.pinned ? "Unpin" : "Pin"}><Icon name="pin" size={17} /></button>
+
                         <button className="card-action delete" onClick={() => deleteNote(note.noteId)} title="Delete"><Icon name="trash" size={17} /></button>
                       </div>
                     </div>
